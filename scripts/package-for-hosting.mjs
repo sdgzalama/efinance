@@ -38,24 +38,27 @@ cpSync(join(root, 'server/database/schema.sql'), join(app, 'database/schema.sql'
 // server.js is the name Hostinger starts by itself. It first makes or upgrades the tables (safe to
 // repeat: nothing that exists is changed), then starts the program in dist/.
 const start = `// Hostinger starts this file. The real program is in dist/.
-import { setupDatabase } from './dist/setupDatabase.js';
-
-try {
-  await setupDatabase((line) => console.log(\`[database] \${line}\`));
-} catch (error) {
+// Hostinger's web server (LiteSpeed) loads this file with require(), so it stays plain CommonJS:
+// no \`import\` lines and no top-level \`await\`. It loads the real program with import() instead.
+import('./dist/setupDatabase.js')
+  .then(({ setupDatabase }) => setupDatabase((line) => console.log(\`[database] \${line}\`)))
   // The app still starts, so /api/health answers and the problem shows in the logs.
-  console.error('[database] Setup did not finish:', error instanceof Error ? error.message : error);
-}
-await import('./dist/index.js');
+  .catch((error) => console.error('[database] Setup did not finish:', error instanceof Error ? error.message : error))
+  .then(() => import('./dist/index.js'))
+  .catch((error) => {
+    console.error('[server] Could not start:', error);
+    process.exit(1);
+  });
 `;
 writeFileSync(join(app, 'server.js'), start);
+// The files in dist/ use import/export, so that folder says so itself (server.js above must not).
+writeFileSync(join(app, 'dist/package.json'), `${JSON.stringify({ type: 'module' }, null, 2)}\n`);
 
 const { version, dependencies } = JSON.parse(readFileSync(join(root, 'server/package.json'), 'utf8'));
 const description = {
   name: 'efinance',
   version,
   private: true,
-  type: 'module',
   main: 'server.js',
   scripts: { start: 'node server.js', build: 'echo Already built' },
   engines: { node: '>=22' },
