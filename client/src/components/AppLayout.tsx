@@ -5,6 +5,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Link, useLocation } from 'react-router'
 import { can } from '../permissions'
 import { askToInstall, useInstallOption } from '../pwa'
+import { applyTextSize, savedTextSize, TEXT_SIZES } from '../textSize'
 import type { Branch, User } from '../types'
 import BorrowerSearch from './BorrowerSearch'
 import BottomNav from './BottomNav'
@@ -30,6 +31,7 @@ function AppLayout({ user, branches, branchId, onBranchChange, onSignOut, childr
   const location = useLocation()
   const installOption = useInstallOption() // null once eFinance is installed
   const [userMenuOpen, setUserMenuOpen] = useState(false) // the "admin" drop-down
+  const [textSize, setTextSize] = useState(savedTextSize) // Normal, Large or Larger
   const [today] = useState(() => new Date().toDateString()) // e.g. "Tue Dec 15 2026"
   const userMenuRef = useRef<HTMLDivElement>(null)
 
@@ -93,6 +95,28 @@ function AppLayout({ user, branches, branchId, onBranchChange, onSignOut, childr
               <div className="app-user-menu">
                 <div className="app-user-menu-name">{user.fullName ?? user.username}</div>
                 <div className="app-user-menu-role">{user.role}</div>
+                {/* Three "A"s, small to big: the text size on this device. */}
+                <div className="app-text-size">
+                  <span>Text size</span>
+                  <div role="group" aria-label="Text size">
+                    {TEXT_SIZES.map((size) => (
+                      <button
+                        key={size.value}
+                        type="button"
+                        className={`app-text-size-${size.value}`}
+                        title={size.label}
+                        aria-label={size.label}
+                        aria-pressed={textSize === size.value}
+                        onClick={() => {
+                          applyTextSize(size.value, true)
+                          setTextSize(size.value)
+                        }}
+                      >
+                        A
+                      </button>
+                    ))}
+                  </div>
+                </div>
                 {installOption && (
                   <button type="button" onClick={installApp}>
                     <FontAwesomeIcon icon={faDownload} /> Install app
