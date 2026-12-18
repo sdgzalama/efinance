@@ -44,12 +44,17 @@ Then open http://localhost:4173.
 
 ## Putting it online (Hostinger)
 
-| Command | What it does |
-|---------|--------------|
-| `npm run package` | Builds everything into one file: `release/efinance-hostinger.zip`. Upload it as a Node.js web app. |
-| `npm run db:setup:online --prefix server` | Makes or upgrades the tables in the online database, using `server/.env.hostinger`. |
+1. In Hostinger, add a **Node.js web app** from this GitHub repository. Build settings:
+   framework **Express**, Node **22 or newer**, build command `npm run build`, entry file `server.js`.
+   (`npm run build` installs and builds the server and the web app; `server.js` starts them.)
+2. Give the app a database: Websites → the app → Databases → Hostinger MySQL → "Add to app".
+   That adds `DATABASE_URL`.
+3. In the app's **Environment variables** add `ADMIN_PASSWORD` (8 characters or more), then redeploy.
 
-The online app reads its settings from Hostinger's **Environment variables**, not from a file:
-`DB_HOST` (`127.0.0.1` there), `DB_PORT`, `DB_NAME`, `DB_USER` and `DB_PASSWORD`.
+On every start the app makes or upgrades its own tables (`server/src/setupDatabase.ts`), and the
+first time it creates the user `admin` with that password. After the first sign-in you can remove
+`ADMIN_PASSWORD` again. A new version: push to GitHub and redeploy.
 
-For a new version: first run `db:setup:online`, then `npm run package`, then upload the new ZIP.
+Without GitHub: `npm run package` builds one file, `release/efinance-hostinger.zip`, to upload instead.
+
+Without `DATABASE_URL` it uses `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER` and `DB_PASSWORD`.

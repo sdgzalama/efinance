@@ -2,10 +2,15 @@
   "name": "efinance",
   "version": "0.1.0",
   "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
     "setup": "npm install && npm install --prefix server && npm install --prefix client",
     "dev": "concurrently -n api,web -c blue,green \"npm run dev --prefix server\" \"npm run dev --prefix client\"",
-    "build": "npm run build --prefix server && npm run build --prefix client",
+    "build": "node scripts/build.mjs",
+    "start": "node server.js",
     "package": "node scripts/package-for-hosting.mjs"
   },
   "devDependencies": {

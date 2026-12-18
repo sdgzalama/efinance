@@ -1,6 +1,7 @@
 // Makes the one file you upload to Hostinger:  npm run package
 //   1. builds the API (server/) and the web app (client/) into plain JavaScript, HTML and CSS
-//   2. puts them together in release/app, with only the packages the API needs while running
+//   2. puts them together in release/app, with only the packages the API needs while running, and
+//      database/schema.sql: on Hostinger the app makes and upgrades its own tables when it starts
 //   3. zips that folder as release/efinance-hostinger.zip
 // Everything is already built in there, so the hosting only has to install a few packages and start it.
 // No passwords go in: those are typed in Hostinger's own screen ("Environment variables").
@@ -32,9 +33,22 @@ mkdirSync(app, { recursive: true });
 cpSync(join(root, 'server/dist'), join(app, 'dist'), { recursive: true });
 rmSync(join(app, 'dist/scripts'), { recursive: true, force: true }); // db:setup runs on your computer
 cpSync(join(root, 'client/dist'), join(app, 'public'), { recursive: true });
+cpSync(join(root, 'server/database/schema.sql'), join(app, 'database/schema.sql'));
 
-// server.js is the name Hostinger starts by itself.
-writeFileSync(join(app, 'server.js'), "// Hostinger starts this file. The real program is in dist/.\nimport './dist/index.js';\n");
+// server.js is the name Hostinger starts by itself. It first makes or upgrades the tables (safe to
+// repeat: nothing that exists is changed), then starts the program in dist/.
+const start = `// Hostinger starts this file. The real program is in dist/.
+import { setupDatabase } from './dist/setupDatabase.js';
+
+try {
+  await setupDatabase((line) => console.log(\`[database] \${line}\`));
+} catch (error) {
+  // The app still starts, so /api/health answers and the problem shows in the logs.
+  console.error('[database] Setup did not finish:', error instanceof Error ? error.message : error);
+}
+await import('./dist/index.js');
+`;
+writeFileSync(join(app, 'server.js'), start);
 
 const { version, dependencies } = JSON.parse(readFileSync(join(root, 'server/package.json'), 'utf8'));
 const description = {

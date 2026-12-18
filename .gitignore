@@ -2,6 +2,7 @@
 node_modules/
 dist/
 release/
+server/public/
 
 # Pictures and documents uploaded in the app (people's private data: back them up, never commit them)
 server/uploads/
