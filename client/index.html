@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <!-- viewport-fit=cover: use the whole phone screen, edge to edge.
+         interactive-widget=resizes-content: when the phone keyboard opens, the page shrinks above it,
+         so notifications at the bottom stay visible instead of hiding behind the keyboard. -->
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content"
+    />
+    <title>eFinance</title>
+    <!-- Installing as an app (PWA): name, colours and icons. theme-color paints the phone's status bar
+         white like the top bar. iPhones take their icon from apple-touch-icon. -->
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <meta name="theme-color" content="#ffffff" />
+    <meta name="description" content="Borrowers, loans and reports" />
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

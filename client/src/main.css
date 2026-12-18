@@ -1,0 +1,3708 @@
+/* ==========================================================================
+   eFinance: all styles for the whole app, in one file.
+   Sections: 1. Base  2. Login page  3. Login loading card
+             4. Background slideshow  5. Notifications (toasts)
+             6. App layout (top bar, borrower search, menu on computers,
+                bottom bar on phones)
+             7. eFinance building blocks (band, breadcrumb, cards, tabs,
+                form boxes, buttons, tables)
+             8. Settings  9. Home (tiles)  10. Borrowers  11. Reports
+             12. Loans (lists, application, details, pop-up dialogs)
+             13. Connection page (no internet when the app opens)
+             14. Groups (add/edit group, members, pop-ups)
+             15. Money (receiving, pop-up forms) and printing
+   Add new styles here, in a new section with a clear heading.
+   ========================================================================== */
+
+
+/* ==========================================================================
+   1. Base: shared by every screen
+   ========================================================================== */
+
+/* Fonts used across the app. EMS uses Cambria (a serif) almost everywhere;
+   phones without Cambria fall back to the next serif in the list. */
+:root {
+  --font-serif: Cambria, Cochin, Georgia, Times, 'Times New Roman', serif;
+  --font-sans: Roboto, 'Segoe UI', Arial, sans-serif;
+}
+
+/* Width and height include padding and borders, so "width: 100%" never overflows. */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: #fff;
+  font-family: var(--font-sans);
+}
+
+/* ==========================================================================
+   2. Login page
+   ========================================================================== */
+
+/* Sizes and colours match the design: logo 48px from the top, 150px square;
+   form 24px below it, 360px wide; two 40px fields; 36px blue button 16px below. */
+
+.login-page {
+  position: relative;
+  min-height: 100svh;
+  background: #fff;
+}
+
+/* Everything in front of the background slideshow. */
+.login-content {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 48px 16px;
+  /* On Android phones the app may draw under the status bar: keep the logo below it. */
+  padding-top: calc(48px + env(safe-area-inset-top, 0px));
+}
+
+.login-logo {
+  display: block;
+  width: 150px;
+  height: 150px;
+  background: #fff;
+}
+
+.login-form {
+  width: 100%;
+  max-width: 360px;
+  margin-top: 24px;
+}
+
+/* The two fields sit directly on top of each other, sharing one thin grey line. */
+.login-fields input {
+  display: block;
+  width: 100%;
+  height: 40px;
+  margin: 0;
+  padding: 0 12px;
+  border: 1px solid #e0e0e0;
+  border-radius: 0;
+  background: #fff;
+  color: #333;
+  font: 14px var(--font-serif);
+  outline: none;
+}
+
+.login-fields input + input {
+  margin-top: -1px;
+}
+
+.login-fields input::placeholder {
+  color: #6c7a89;
+}
+
+/* Blue edge on the field you're typing in. */
+.login-fields input:focus {
+  position: relative;
+  border-color: #1976d2;
+  box-shadow: inset 0 0 0 1px #1976d2;
+}
+
+.login-form button {
+  display: block;
+  width: 100%;
+  height: 36px;
+  margin-top: 16px;
+  border: none;
+  border-radius: 4px;
+  background: #1976d2;
+  color: #fff;
+  font: 500 14px var(--font-sans);
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  cursor: pointer;
+  box-shadow:
+    0 3px 1px -2px rgb(0 0 0 / 0.2),
+    0 2px 2px 0 rgb(0 0 0 / 0.14),
+    0 1px 5px 0 rgb(0 0 0 / 0.12);
+}
+
+.login-form button:hover {
+  background: #1565c0;
+}
+
+.login-form button:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+
+.login-form button:disabled {
+  opacity: 0.7;
+  cursor: default;
+}
+
+/* ==========================================================================
+   3. Login loading card (grey placeholder)
+   ========================================================================== */
+
+/* Sizes match the EMS loading card: white card 360px wide, starting 62px from the top;
+   40px circle, two 230 x 60px blocks, thin lines; grey shapes that gently pulse. */
+
+.login-skeleton {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  max-width: 360px;
+  margin-top: 14px; /* 48px page padding + 14px = 62px from the top */
+  padding: 5px 5px 49px;
+  background: #fff;
+}
+
+/* Every grey shape. */
+.skeleton {
+  flex: none;
+  background: rgb(0 0 0 / 0.11);
+  animation: skeleton-pulse 2s ease-in-out 0.5s infinite;
+}
+
+.skeleton-circle {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+}
+
+.skeleton-line {
+  height: 14px;
+  margin: 5px 0;
+  border-radius: 4px;
+}
+
+.skeleton-logo-line {
+  width: 40px;
+  margin-bottom: 29px;
+}
+
+.skeleton-field {
+  width: 230px;
+  height: 60px;
+}
+
+.skeleton-field-rounded {
+  border-radius: 4px;
+}
+
+.skeleton-wide-line {
+  width: 230px;
+}
+
+/* Fades to 40% and back every 2 seconds. */
+@keyframes skeleton-pulse {
+  0% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.4;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton {
+    animation: none;
+  }
+}
+
+/* ==========================================================================
+   4. Background slideshow (login page)
+   ========================================================================== */
+
+/* Fills the whole screen behind the login form and stays put when the page scrolls.
+   White underneath, like EMS: before the first picture fades in you see white with the dot pattern. */
+.slideshow {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  background: #fff;
+}
+
+/* Each picture covers the screen (cropping the edges if its shape differs), centred.
+   Hidden until the slideshow fades it in. */
+.slideshow-slide {
+  position: absolute;
+  inset: 0;
+  background-size: cover;
+  background-position: 50% 50%;
+  background-repeat: no-repeat;
+  opacity: 0;
+  will-change: opacity, transform; /* tells the phone to prepare smooth animation */
+}
+
+/* When nothing animates, just show the first picture:
+   only one picture in the list, or the phone's "reduce motion" setting is on. */
+.slideshow-still .slideshow-slide:first-child {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .slideshow-slide:first-child {
+    opacity: 1;
+  }
+}
+
+/* The EMS dot pattern over all pictures: a 2x2 tile with one dark pixel, repeated. */
+.slideshow::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: url('./assets/backgrounds/pattern.png') repeat 0 0;
+}
+
+/* ==========================================================================
+   5. Notifications (toasts)
+   ========================================================================== */
+
+/* Notification bar, as in the design: bottom centre, same width as the login form,
+   icon + bold message + close button. Red for errors, green for success. */
+
+.toast {
+  position: fixed;
+  left: 50%;
+  /* 16px above the bottom edge, plus room for an Android gesture bar if there is one. */
+  bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  transform: translateX(-50%);
+  z-index: 1000;
+
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: min(360px, calc(100% - 32px)); /* full width minus margins on small phones */
+  min-height: 52px;
+  padding: 6px 4px 6px 16px;
+
+  border-radius: 4px;
+  color: #fff;
+  font: bold 16px var(--font-serif);
+  box-shadow:
+    0 3px 5px -1px rgb(0 0 0 / 0.2),
+    0 6px 10px 0 rgb(0 0 0 / 0.14),
+    0 1px 18px 0 rgb(0 0 0 / 0.12);
+  animation: toast-in 200ms ease-out;
+}
+
+.toast-error {
+  background: #d32f2f;
+}
+
+.toast-success {
+  background: #2e7d32;
+}
+
+.toast-info {
+  background: #0288d1;
+}
+
+.toast-icon {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  fill: currentColor;
+}
+
+.toast-text {
+  flex: 1;
+  line-height: 1.3;
+}
+
+/* 40px round button: big enough to tap comfortably with a finger. */
+.toast-close {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  margin-left: -4px; /* sits a little closer to the text, as in the design */
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: #fff;
+  cursor: pointer;
+}
+
+.toast-close svg {
+  width: 20px;
+  height: 20px;
+  fill: currentColor;
+}
+
+.toast-close:hover {
+  background: rgb(255 255 255 / 0.15);
+}
+
+.toast-close:focus-visible {
+  outline: 2px solid #fff;
+}
+
+/* Slides up slightly and fades in. */
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 12px);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+}
+
+/* Respect the phone's "reduce motion" setting. */
+@media (prefers-reduced-motion: reduce) {
+  .toast {
+    animation: none;
+  }
+}
+
+/* ==========================================================================
+   6. App layout: the top bar on every screen after login
+   Copied from the eFinance system: one white bar with the date, branch
+   picker, borrower search, user name with avatar, and bell. Under it a menu
+   on computers and tablets, or a bar along the bottom on phones; Home has
+   neither, because its tiles lead everywhere. Light lavender page background.
+   ========================================================================== */
+
+.app-shell {
+  min-height: 100svh;
+  background: #f5f6fe;
+  color: #5d6778;
+  font-family: var(--font-serif);
+  font-weight: 600;
+}
+
+/* --- Top bar --- */
+
+.app-header {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  /* 54px tall. On Android, the extra top space keeps it below the status bar
+     when the app draws edge to edge (it is 0 in a normal browser). */
+  height: calc(54px + env(safe-area-inset-top, 0px));
+  padding: env(safe-area-inset-top, 0px) 16px 0;
+  border-bottom: 1px solid #e7e9ed;
+  background: #fff;
+  box-shadow: 0 2px 4px rgb(0 0 0 / 0.03);
+}
+
+/* "Tue Dec 15 2026", small and bold, near the top-left corner as in eFinance. */
+.app-header-date {
+  flex: none;
+  align-self: flex-start;
+  width: 225px;
+  margin-top: 14px;
+  color: #5d6778;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+/* Branch picker: white box with a thin grey border and a small ▾, like eFinance.
+   appearance: none hides the browser's own arrow; the ▾ is a tiny drawing in the background. */
+.app-branch {
+  flex: 0 1 250px;
+  min-width: 0;
+  height: 34px;
+  padding: 0 30px 0 12px;
+  border: 1px solid #c4c4c4;
+  border-radius: 4px;
+  background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 5'%3E%3Cpath d='M0 0l5 5 5-5z' fill='%235d6778'/%3E%3C/svg%3E") no-repeat right 12px center / 10px 5px;
+  color: #212121;
+  font: 13px var(--font-sans);
+  text-overflow: ellipsis;
+  appearance: none;
+  cursor: pointer;
+}
+
+/* "Search for all borrowers" (BorrowerSearch.tsx): up to 600px wide, centred in the free space. */
+.app-search {
+  position: relative;
+  flex: 0 1 600px;
+  min-width: 0;
+  margin: 0 auto;
+}
+
+.app-search input {
+  width: 100%;
+  height: 34px;
+  padding: 0 32px 0 12px;
+  border: 1px solid #bcbdc3;
+  border-radius: 2px;
+  background: #fff;
+  color: #212121;
+  font: 13px var(--font-sans);
+  text-overflow: ellipsis;
+}
+
+.app-search input::placeholder {
+  color: #5d6778;
+}
+
+.app-branch:focus,
+.app-search input:focus {
+  border-color: #4d9cf8;
+  outline: none;
+}
+
+/* While the list is open, the box gets a blue edge and its label moves onto the top line (as in eFinance). */
+.app-search-label {
+  position: absolute;
+  top: -7px;
+  left: 9px;
+  z-index: 1;
+  display: none;
+  padding: 0 3px;
+  background: #fff;
+  color: #1976d2;
+  font: 400 10px/14px var(--font-sans);
+  pointer-events: none;
+}
+
+.app-search.is-open .app-search-label {
+  display: block;
+}
+
+.app-search.is-open input {
+  border-color: #1976d2;
+  box-shadow: inset 0 0 0 1px #1976d2;
+}
+
+.app-search.is-open input::placeholder {
+  color: transparent;
+}
+
+/* Small ▾ at the right end of the search box; it turns over while the list is open. */
+.app-search-caret {
+  position: absolute;
+  top: 50%;
+  right: 12px;
+  color: #5d6778;
+  font-size: 12px;
+  transform: translateY(-50%);
+  transition: transform 0.2s;
+  pointer-events: none; /* taps go through to the box */
+}
+
+.app-search.is-open .app-search-caret {
+  transform: translateY(-50%) rotate(180deg);
+}
+
+/* The drop-down list of borrowers. */
+.search-results {
+  position: absolute;
+  top: calc(100% + 2px);
+  left: 0;
+  right: 0;
+  z-index: 70;
+  max-height: min(360px, 70svh);
+  padding: 6px 0;
+  overflow-y: auto;
+  border-radius: 4px;
+  background: #fff;
+  box-shadow:
+    0 5px 5px -3px rgb(0 0 0 / 0.2),
+    0 8px 10px 1px rgb(0 0 0 / 0.14),
+    0 3px 14px 2px rgb(0 0 0 / 0.12);
+}
+
+.search-results ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.search-results ul.is-loading {
+  opacity: 0.6;
+}
+
+/* One borrower: grey person icon, name, and the client ID in blue italics. */
+.search-result {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 32px;
+  padding: 4px 16px;
+  color: #212121;
+  font: 400 12px var(--font-serif);
+  cursor: pointer;
+}
+
+.search-result:hover,
+.search-result.is-active {
+  background: #f1f5fb;
+}
+
+.search-result-icon {
+  flex: none;
+  color: #9e9e9e;
+  font-size: 17px;
+}
+
+.search-result-name {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.search-result-id {
+  flex: none;
+  margin-left: -8px; /* sits right after the name, as in eFinance */
+  color: #2a72cf;
+  font-style: italic;
+}
+
+.search-status {
+  margin: 0;
+  padding: 8px 16px;
+  color: #5d6778;
+  font: 400 13px var(--font-serif);
+}
+
+.app-header-actions {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 16px;
+}
+
+.app-user {
+  position: relative;
+}
+
+/* "admin", cartoon avatar, ▾ */
+.app-user-button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px;
+  border: none;
+  background: transparent;
+  color: #5d6778;
+  font: 400 15px var(--font-serif);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.app-user-avatar {
+  flex: none;
+}
+
+.app-user-caret {
+  font-size: 12px;
+  color: #5d6778;
+}
+
+/* The drop-down under the user name. */
+.app-user-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: 60;
+  min-width: 190px;
+  padding: 12px;
+  border-radius: 4px;
+  background: #fff;
+  box-shadow: 0 4px 16px rgb(0 0 0 / 0.15);
+}
+
+.app-user-menu-name {
+  color: #333;
+  font-weight: 600;
+}
+
+.app-user-menu-role {
+  margin-bottom: 10px;
+  color: #8a94a6;
+  font-size: 13px;
+  text-transform: capitalize;
+}
+
+.app-user-menu button,
+.app-user-menu a {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 8px 10px;
+  border: none;
+  border-radius: 4px;
+  background: #d7e5f5;
+  color: #3c8dbc;
+  font: 700 14px var(--font-serif);
+  text-decoration: none;
+  cursor: pointer;
+}
+
+/* "Install app", "My Cashbook" and "Sign out" under each other. */
+.app-user-menu button + *,
+.app-user-menu a + * {
+  margin-top: 8px;
+}
+
+/* Bell: outline icon in a light-green circle. */
+.app-bell {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border: none;
+  border-radius: 50%;
+  background: #edfdf6;
+  color: #5d6975;
+  font-size: 18px;
+  cursor: pointer;
+}
+
+.app-bell:hover,
+.app-user-menu button:hover,
+.app-user-menu a:hover {
+  filter: brightness(0.96);
+}
+
+/* --- The screen below the top bar --- */
+
+.app-main {
+  padding: calc(54px + env(safe-area-inset-top, 0px)) 0 24px;
+}
+
+/* Tablets: no room for the date. */
+@media (max-width: 899px) {
+  .app-header-date {
+    display: none;
+  }
+}
+
+/* Phones: smaller branch picker; only the avatar shows (the name is in its drop-down). */
+@media (max-width: 600px) {
+  .app-header {
+    gap: 8px;
+    padding-left: 8px;
+    padding-right: 8px;
+  }
+
+  .app-branch {
+    flex: 0 0 118px; /* fixed width so "MAIN BRANCH" stays readable */
+    padding: 0 24px 0 8px;
+    background-position: right 8px center;
+    font-size: 12px;
+  }
+
+  .app-header-actions {
+    gap: 6px;
+  }
+
+  .app-user-name,
+  .app-user-caret {
+    display: none;
+  }
+
+  .app-bell {
+    width: 36px;
+    height: 36px;
+    font-size: 16px;
+  }
+
+  /* The borrower list uses the whole width of the screen, just under the top bar,
+     with finger-sized rows. */
+  .search-results {
+    position: fixed;
+    top: calc(54px + env(safe-area-inset-top, 0px));
+    left: 8px;
+    right: 8px;
+    max-height: 60svh;
+  }
+
+  .search-result {
+    min-height: 44px;
+    font-size: 14px;
+  }
+}
+
+/* --- Menu on computers and tablets (TopMenu.tsx): Home | Borrowers ▾ | Loans ▾ | … ---
+   40px tall, exactly filling the empty strip eFinance leaves between the top bar and the
+   cyan band (.page-band's margin-top), so the screens keep their place. It stays put while
+   the page scrolls. The word you are in is green with a line under it, like the tabs. */
+
+.top-menu {
+  position: fixed;
+  top: calc(54px + env(safe-area-inset-top, 0px));
+  left: 0;
+  right: 0;
+  z-index: 49; /* just under the top bar (50), so its own drop-downs open over this menu */
+  border-bottom: 1px solid #e7e9ed;
+  background: #fff;
+}
+
+.top-menu ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.top-menu .top-menu-bar {
+  display: flex;
+  max-width: 1302px; /* lines up with the screens below (.page-container) */
+  height: 39px; /* + the 1px line = 40px */
+  margin: 0 auto;
+}
+
+.top-menu-bar > li {
+  position: relative; /* each drop-down hangs under its own word */
+  display: flex;
+}
+
+.top-menu-entry {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 16px 0;
+  border: none;
+  border-bottom: 2px solid transparent;
+  background: none;
+  color: #5d6778;
+  font: 700 13px var(--font-serif);
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.top-menu-entry:hover,
+.top-menu-entry[aria-expanded='true'] {
+  background: #f5f6fe;
+  color: #128a53;
+}
+
+.top-menu-entry.active {
+  border-bottom-color: #15a362;
+  color: #128a53;
+}
+
+.top-menu-entry:focus-visible,
+.top-menu-item:focus-visible {
+  outline: 2px solid #1976d2;
+  outline-offset: -2px;
+}
+
+.top-menu-caret {
+  font-size: 10px;
+}
+
+.top-menu .top-menu-list {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  min-width: 200px;
+  padding: 6px 0;
+  border-radius: 0 0 4px 4px;
+  background: #fff;
+  box-shadow: 0 4px 16px rgb(0 0 0 / 0.15);
+}
+
+.top-menu-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  width: 100%;
+  min-height: 36px;
+  padding: 6px 16px;
+  border: none;
+  background: none;
+  color: #252930;
+  font: 400 14px var(--font-serif);
+  text-align: left;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.top-menu-item:hover {
+  background: #f1f5fb;
+}
+
+.top-menu-item.active {
+  color: #128a53;
+  font-weight: 700;
+}
+
+/* A screen that isn't built yet: grey, with a small "Soon" at the end. */
+.top-menu-item.is-soon {
+  color: #6b7587;
+}
+
+.top-menu-soon {
+  padding: 1px 6px;
+  border-radius: 8px;
+  background: #eef0f4;
+  color: #5d6778;
+  font: 400 11px var(--font-sans);
+}
+
+/* Tablets: nine words need less space around them, and finger-sized lines. */
+@media (max-width: 991px) {
+  .top-menu-entry {
+    padding: 2px 9px 0;
+    font-size: 12px;
+  }
+
+  .top-menu-item {
+    min-height: 44px;
+  }
+}
+
+/* Phones have the bottom bar instead. */
+@media (max-width: 767px) {
+  .top-menu {
+    display: none;
+  }
+}
+
+/* --- Bottom bar on phones (BottomNav.tsx): Home | Borrower | Loan | Expense | Report ---
+   Copied from eFinance's phone screen: white, along the bottom edge, grey icons with the
+   name under them; the place you are in is blue. Hidden on tablets and computers,
+   and BottomNav.tsx leaves it out on the Home screen. */
+
+.bottom-nav {
+  display: none;
+}
+
+@media (max-width: 767px) {
+  .bottom-nav {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 900; /* above the screen, below notifications (1000) */
+    display: flex;
+    /* Room for an Android gesture bar, if there is one, under the buttons. */
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+    background: #fff;
+    box-shadow: 0 -1px 4px rgb(0 0 0 / 0.12);
+  }
+
+  .bottom-nav-item {
+    display: flex;
+    flex: 1 1 0; /* five equal parts */
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    min-width: 0;
+    min-height: 56px; /* comfortably bigger than a fingertip */
+    padding: 6px 2px;
+    border: none;
+    background: none;
+    color: #5d6778;
+    font: 400 12px var(--font-sans);
+    text-decoration: none;
+    cursor: pointer;
+  }
+
+  .bottom-nav-item svg {
+    font-size: 18px;
+  }
+
+  /* NavLink adds "active" to the link of the place you are in. */
+  .bottom-nav-item.active {
+    color: #1976d2;
+    font-weight: 500;
+  }
+
+  .bottom-nav-item:focus-visible {
+    outline: 2px solid #1976d2;
+    outline-offset: -4px;
+  }
+
+  /* The end of every screen scrolls clear of the bar (not on Home, which has no bar) … */
+  .app-shell:has(.bottom-nav) .app-main {
+    padding-bottom: calc(80px + env(safe-area-inset-bottom, 0px));
+  }
+
+  /* … and notifications pop up just above it instead of on top of it. */
+  body:has(.bottom-nav) .toast {
+    bottom: calc(72px + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+/* ==========================================================================
+   7. eFinance building blocks, shared by the screens
+   The light-cyan band (#e6f8fb) that holds each screen, the "Home ›"
+   breadcrumb, white cards, tabs with a green line under the open one,
+   outlined form boxes with the label on the top line, buttons and tables.
+   ========================================================================== */
+
+/* The cyan band starts 40px below the top bar and ends just under the content. */
+.page-band {
+  margin-top: 40px;
+  padding: 0 12px 16px;
+  background: #e6f8fb;
+}
+
+/* Most screens are at most 1302px wide, centred; the profile uses the full width. */
+.page-container {
+  max-width: 1302px;
+  margin: 0 auto;
+}
+
+.page-container.is-wide {
+  max-width: none;
+  padding: 0 23px;
+}
+
+/* --- Breadcrumb (Breadcrumb.tsx): 🏠 Home › Title --- */
+
+.breadcrumb {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  padding: 4px 0;
+}
+
+.breadcrumb-home {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #5c6364;
+  font: 400 17px var(--font-serif);
+  text-decoration: none;
+}
+
+.breadcrumb-home svg {
+  font-size: 18px;
+}
+
+.breadcrumb-home:hover {
+  color: #1976d2;
+}
+
+.breadcrumb-separator {
+  color: #5c6364;
+  font-size: 12px;
+}
+
+.breadcrumb-title {
+  margin: 0;
+  color: #252930;
+  font: 700 18px var(--font-sans);
+}
+
+.breadcrumb-title.is-small {
+  color: #000;
+  font-size: 12px;
+  font-weight: 400;
+}
+
+/* --- White card --- */
+
+.card {
+  border-radius: 2px;
+  background: #fff;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.08);
+}
+
+/* --- Tabs: small bold grey capitals; the open one green with a green line under it.
+   On phones they scroll sideways instead of squeezing. --- */
+
+.tabs {
+  display: flex;
+  overflow-x: auto;
+  background: #fff;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.08);
+  scrollbar-width: none; /* the bar can still be swiped; it just has no scrollbar line */
+}
+
+.tab {
+  display: inline-flex;
+  flex: 1 0 auto;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 30px;
+  padding: 6px 14px 4px;
+  border: none;
+  border-bottom: 2px solid transparent;
+  background: none;
+  color: #5d6778;
+  font: 700 10px var(--font-serif);
+  text-transform: uppercase;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.tab:hover:not(:disabled) {
+  color: #128a53;
+}
+
+.tab.is-active {
+  border-bottom-color: #15a362;
+  color: #128a53;
+}
+
+.tab:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* Profile tabs keep normal letters ("Active Loans(1)"). */
+.tabs.is-plain .tab {
+  text-transform: none;
+}
+
+/* --- Outlined form boxes (Field.tsx) ---
+   34px tall with a thin grey outline and the label sitting on the top line.
+   The label's background matches the card behind it (--field-bg), so it
+   "cuts" the line, like eFinance. */
+
+.field {
+  position: relative;
+  min-width: 0;
+  padding-top: 7px; /* room for the label above the box */
+}
+
+.field input,
+.field select {
+  display: block;
+  width: 100%;
+  height: 34px;
+  padding: 0 12px;
+  border: 1px solid #b9bcc4;
+  border-radius: 4px;
+  background-color: transparent;
+  color: #212121;
+  font: 400 13px var(--font-sans);
+}
+
+.field select {
+  padding-right: 30px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 5'%3E%3Cpath d='M0 0l5 5 5-5z' fill='%235d6778'/%3E%3C/svg%3E") no-repeat right 10px center / 10px 5px;
+  appearance: none;
+  cursor: pointer;
+}
+
+/* Grey text while nothing is chosen ("Nothing selected"). */
+.field:not(.has-value) select {
+  color: #9c9ca1;
+}
+
+.field select option {
+  color: #212121;
+}
+
+.field input::placeholder {
+  color: #9c9ca1;
+}
+
+.field input:hover,
+.field select:hover {
+  border-color: #212121;
+}
+
+.field input:focus,
+.field select:focus {
+  border-color: #1976d2;
+  outline: none;
+  box-shadow: inset 0 0 0 1px #1976d2;
+}
+
+.field label {
+  position: absolute;
+  top: 0;
+  left: 9px;
+  max-width: calc(100% - 18px);
+  overflow: hidden;
+  padding: 0 3px;
+  background: var(--field-bg, #fff);
+  color: #5d6778;
+  font: 400 12px/14px var(--font-sans);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  pointer-events: none; /* taps go through to the box */
+  transition:
+    top 0.15s,
+    font-size 0.15s,
+    line-height 0.15s;
+}
+
+.field:focus-within label {
+  color: #1976d2;
+}
+
+.field-star {
+  color: #ff0029;
+}
+
+/* Floating style: the label waits inside the empty box until you tap it. */
+.field.is-floating:not(.has-value):not(:focus-within) label {
+  top: 7px;
+  background: transparent;
+  font-size: 13px;
+  line-height: 34px;
+}
+
+/* --- Buttons --- */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border: none;
+  border-radius: 4px;
+  font-family: var(--font-sans);
+  text-decoration: none;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition:
+    background-color 0.2s,
+    border-color 0.2s;
+}
+
+.btn:disabled {
+  cursor: not-allowed;
+}
+
+/* Big blue: SAVE DETAILS, UPDATE DETAILS, NEXT. Grey until it can be used. */
+.btn-primary {
+  min-height: 42px;
+  padding: 6px 16px;
+  background: #1976d2;
+  color: #fff;
+  font: 700 18px var(--font-serif);
+  box-shadow:
+    0 3px 1px -2px rgb(0 0 0 / 0.2),
+    0 2px 2px rgb(0 0 0 / 0.14),
+    0 1px 5px rgb(0 0 0 / 0.12);
+}
+
+.btn-primary:hover:not(:disabled) {
+  background: #1565c0;
+}
+
+.btn-primary:disabled {
+  background: #d7d8df;
+  color: #9fa0a5;
+  box-shadow: none;
+}
+
+/* A shorter big blue button for toolbars ("Add Borrower" on the list). */
+.btn-compact {
+  min-height: 36px;
+  font-size: 14px;
+}
+
+/* Small blue: SKIP, Try again, Yes delete. */
+.btn-small {
+  min-height: 30px;
+  padding: 4px 10px;
+  background: #1976d2;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 500;
+  box-shadow:
+    0 3px 1px -2px rgb(0 0 0 / 0.2),
+    0 2px 2px rgb(0 0 0 / 0.14),
+    0 1px 5px rgb(0 0 0 / 0.12);
+}
+
+.btn-small:hover:not(:disabled) {
+  background: #1565c0;
+}
+
+/* Plain outlined: Add new, Cancel. */
+.btn-plain {
+  min-height: 28px;
+  padding: 3px 6px;
+  border: 1px solid #c4c4c4;
+  border-radius: 2px;
+  background: #fff;
+  color: #5d6778;
+  font: 400 14px var(--font-serif);
+  text-transform: none;
+}
+
+.btn-plain:hover:not(:disabled) {
+  border-color: #8492a6;
+}
+
+/* Thin blue outline: GO BACK, NEW LOAN, EDIT … */
+.btn-outlined {
+  min-height: 26px;
+  padding: 3px 9px;
+  border: 1px solid rgb(25 118 210 / 0.5);
+  background: #fff;
+  color: #1976d2;
+  font-size: 11px;
+  font-weight: 500;
+}
+
+.btn-outlined:hover:not(:disabled) {
+  border-color: #1976d2;
+  background: #f5f9fd;
+}
+
+/* Purple outline: DELETE. */
+.btn-danger {
+  border-color: rgb(156 39 176 / 0.5);
+  color: #9c27b0;
+}
+
+.btn-danger:hover:not(:disabled) {
+  border-color: #9c27b0;
+  background: #fbf5fc;
+}
+
+.btn-small.btn-danger-solid {
+  background: #9c27b0;
+}
+
+.btn-small.btn-danger-solid:hover:not(:disabled) {
+  background: #7b1fa2;
+}
+
+/* Green Receive button in the loans table. */
+.btn-receive {
+  min-height: 28px;
+  padding: 4px 24px;
+  border-radius: 0;
+  background: #128a53;
+  color: #fff;
+  font: 700 11px var(--font-serif);
+  text-transform: none;
+}
+
+.btn-receive:hover {
+  background: #0f7446;
+}
+
+/* A button that looks like a link: Assign Group, Remove. */
+.btn-link {
+  padding: 0;
+  border: none;
+  background: none;
+  color: #2a72cf;
+  font: 400 14px var(--font-serif);
+  cursor: pointer;
+}
+
+.btn-link:hover {
+  text-decoration: underline;
+}
+
+/* A clear blue ring on whatever the keyboard is on (not shown for taps and clicks). */
+.btn:focus-visible,
+.btn-link:focus-visible,
+.tab:focus-visible,
+.home-tile:focus-visible,
+.report-menu-item:focus-visible,
+.breadcrumb-home:focus-visible,
+.chart-view-button:focus-visible,
+.line-chart-plot:focus-visible {
+  outline: 2px solid #1976d2;
+  outline-offset: 2px;
+}
+
+/* --- Tables, like the eFinance reports. They scroll sideways on phones. --- */
+
+.table-wrap {
+  overflow-x: auto;
+}
+
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.data-table th {
+  padding: 8px 6px;
+  border-bottom: 1px solid #dee2e6;
+  color: #212529;
+  font: 700 15px var(--font-serif);
+  text-align: left;
+  white-space: nowrap;
+}
+
+.data-table td {
+  padding: 8px 6px;
+  border-bottom: 1px solid #eef0f3;
+  color: #212529;
+  font: 700 12px var(--font-serif);
+  white-space: nowrap;
+}
+
+/* Numbers line up on the right, every digit the same width. */
+.data-table .is-number {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Some space between an amount and the text in the next column. */
+.data-table .is-number + :not(.is-number) {
+  padding-left: 20px;
+}
+
+.data-table .is-blue {
+  color: #2a72cf;
+}
+
+.data-table a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.data-table a:hover {
+  text-decoration: underline;
+}
+
+.data-table.is-clickable tbody tr {
+  cursor: pointer;
+}
+
+.data-table.is-clickable tbody tr:hover {
+  background: #f1f8fd;
+}
+
+/* --- Dotted photo frame with a grey person (PhotoBox.tsx) --- */
+
+.photo-box {
+  display: grid;
+  place-items: center;
+  width: 185px;
+  height: 175px;
+  border: 3px dotted #c4c4c4;
+}
+
+.photo-box-inner {
+  display: grid;
+  place-items: center;
+  width: 150px;
+  height: 150px;
+  background: #fff;
+}
+
+.photo-box-avatar {
+  color: #b1b1b1;
+  font-size: 125px;
+}
+
+/* --- Messages and helpers --- */
+
+/* "Loading…", errors and "nothing found" (PageMessage.tsx). */
+.page-message {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 40px 16px;
+  color: #5d6778;
+  font: 600 15px var(--font-serif);
+  text-align: center;
+}
+
+.page-message p {
+  margin: 0;
+}
+
+.muted-text {
+  color: #8a94a6;
+  font-weight: 400;
+}
+
+/* While newer data loads, the old data stays on screen, faded. */
+.is-loading {
+  opacity: 0.55;
+  transition: opacity 0.2s;
+}
+
+/* Read out by screen readers, but not shown. */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Phones: less space above the band; finger-sized tabs and buttons. */
+@media (max-width: 767px) {
+  .page-band {
+    margin-top: 16px;
+    padding: 0 8px 12px;
+  }
+
+  .page-container.is-wide {
+    padding: 0;
+  }
+
+  .tab {
+    min-height: 44px;
+    font-size: 12px;
+  }
+
+  .btn-outlined {
+    min-height: 36px;
+  }
+
+  .btn-plain {
+    min-height: 36px;
+  }
+}
+
+/* ==========================================================================
+   8. Settings
+   eFinance band, breadcrumb and tabs (section 7). Sections laid out as in
+   EMS: title and intro on the left (3/12), white card on the right (8/12);
+   bold labels; 40px boxes, light lavender (#f5f6fe) for text and white for
+   drop-downs.
+   ========================================================================== */
+
+/* The tabs use the shared .tabs / .tab look (section 7); this only spaces them. */
+.set-tabs {
+  margin: 8px 0 24px;
+}
+
+/* One section: text on the left, card on the right, the last 1/12 left empty (as in EMS). */
+.set-section {
+  display: grid;
+  grid-template-columns: 3fr 8fr 1fr;
+  column-gap: 24px;
+  margin-bottom: 24px;
+}
+
+/* A thin line between sections. */
+.set-section + .set-section {
+  padding-top: 24px;
+  border-top: 1px solid rgb(0 0 0 / 0.15);
+}
+
+.set-section-title {
+  margin: 0 0 8px;
+  color: #252930;
+  font: 700 20px var(--font-serif);
+}
+
+.set-section-intro {
+  margin: 0;
+  color: #5d6778;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.set-card {
+  padding: 24px;
+  border-radius: 4px;
+  background: #fff;
+  box-shadow: 0 2px 4px rgb(0 0 0 / 0.075);
+}
+
+.set-field {
+  margin-bottom: 16px;
+}
+
+.set-field label {
+  display: block;
+  margin-bottom: 8px;
+  color: #5d6778;
+  font: 700 16px var(--font-serif);
+}
+
+.set-field input,
+.set-field select {
+  display: block;
+  width: 100%;
+  height: 40px;
+  padding: 0 12px;
+  border: 1px solid #e7e9ed;
+  border-radius: 1px;
+  background: #f5f6fe;
+  color: #5d6778;
+  font: 16px var(--font-serif); /* 16px also stops phones zooming in when you tap the box */
+}
+
+.set-field select {
+  background: #fff;
+}
+
+.set-field input:focus,
+.set-field select:focus {
+  border-color: #4d9cf8;
+  outline: none;
+}
+
+.set-field input::placeholder {
+  color: #a0a8b8;
+}
+
+/* Blue "UPLOAD LOGO" button at the end of the General card. */
+.set-upload {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  padding: 6px 16px;
+  border: none;
+  border-radius: 4px;
+  background: #1976d2;
+  color: #fff;
+  font: 500 14px var(--font-sans);
+  text-transform: uppercase;
+  box-shadow: 0 3px 1px -2px rgb(0 0 0 / 0.2), 0 2px 2px rgb(0 0 0 / 0.14), 0 1px 5px rgb(0 0 0 / 0.12);
+  cursor: pointer;
+}
+
+.set-upload:hover {
+  background: #1565c0;
+}
+
+/* Tablets and phones: the intro goes above its card. */
+@media (max-width: 767px) {
+  .set-section {
+    grid-template-columns: 1fr;
+    row-gap: 12px;
+  }
+
+  .set-card {
+    padding: 16px;
+  }
+}
+
+/* ==========================================================================
+   9. Home (the tile screen staff land on after login)
+   Copied from the eFinance system: an empty strip, then a light-cyan band
+   (#e6f8fb) holding white tiles, four across. Each tile has a green (#15a362)
+   icon in a light-blue (#e9f3ff) circle and a bold grey-blue label (#8492a6).
+   ========================================================================== */
+
+.home-band {
+  margin-top: 84px;
+  padding: 0 12px 19px; /* in eFinance the tiles touch the top of the band */
+  background: #e6f8fb;
+}
+
+.home-tiles {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 19px 18px;
+  max-width: 1302px;
+  margin: 0 auto;
+}
+
+.home-tile {
+  display: flex;
+  text-decoration: none; /* built tiles are links */
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  height: 111px;
+  padding: 0 8px;
+  border: none;
+  border-radius: 4px;
+  background: #fff;
+  color: #8492a6;
+  font: 700 15px var(--font-serif);
+  cursor: pointer;
+  transition: box-shadow 0.2s;
+}
+
+.home-tile:hover {
+  box-shadow: 0 4px 14px rgb(0 0 0 / 0.08);
+}
+
+.home-tile-icon {
+  display: grid;
+  place-items: center;
+  width: 39px;
+  height: 39px;
+  border-radius: 50%;
+  background: #e9f3ff;
+  color: #15a362;
+  font-size: 18px;
+}
+
+/* Small laptops and tablets: three across. */
+@media (max-width: 991px) {
+  .home-tiles {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+/* Phones: two across, smaller gaps. */
+@media (max-width: 767px) {
+  .home-band {
+    margin-top: 16px;
+    padding: 12px;
+  }
+
+  .home-tiles {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+  }
+
+  .home-tile {
+    height: 100px;
+  }
+}
+
+/* ==========================================================================
+   10. Borrowers: the list, the Add/Edit form and the profile
+   Copied from eFinance: the form's lavender card (#f5f6fe) with the photo on
+   the left and the boxes in the middle; the profile's details card on the
+   left (a third) and loans card on the right, with a light-blue (#b1ddf9)
+   table heading and grey (#e9e9e9) rows.
+   ========================================================================== */
+
+/* --- List (BorrowersPage.tsx) ---
+   As in eFinance: a white card per borrower. A grey avatar on the left; the
+   Borrower ID in green on a lavender box; the name; then Phone | Registered by |
+   Active Loan(s) with grey labels and blue values. MORE DETAILS sits in a
+   lavender strip along the bottom. On phones everything is centred. */
+
+/* Search | Status | [change view][refresh][add]: white boxes straight on the cyan band,
+   starting on the left, in eFinance's sizes. With less room the boxes shrink. */
+.borrower-toolbar {
+  /* A label on a box's top line has cyan behind its upper half and white behind its lower half. */
+  --field-bg: linear-gradient(#e6f8fb 50%, #fff 50%);
+  display: flex;
+  align-items: flex-end; /* the buttons line up with the bottom of the boxes */
+  gap: 8px 6px;
+  margin-bottom: 20px;
+  padding: 4px 3px 0;
+}
+
+.borrower-toolbar .field input,
+.borrower-toolbar .field select {
+  background-color: #fff;
+}
+
+.borrower-toolbar-search {
+  flex: 0 1 428px;
+}
+
+.borrower-toolbar-status {
+  flex: 0 1 213px;
+}
+
+.borrower-toolbar .btn {
+  min-width: 71px;
+  border-color: #bcc1cb;
+  color: #5d6778;
+  font-size: 13px;
+}
+
+.borrower-toolbar .btn:hover {
+  border-color: #5d6778;
+  background: #f5f6fe;
+}
+
+.lines-icon {
+  width: 18px;
+  height: 18px;
+  fill: currentColor; /* the button's grey */
+}
+
+/* Buttons joined into one group that share their borders (like the profile's action bar). */
+.btn-group {
+  display: inline-flex;
+}
+
+.btn-group .btn {
+  margin-left: -1px;
+  border-radius: 0;
+}
+
+.btn-group .btn:first-child {
+  margin-left: 0;
+  border-radius: 4px 0 0 4px;
+}
+
+.btn-group .btn:last-child {
+  border-radius: 0 4px 4px 0;
+}
+
+.btn-group .btn:hover,
+.btn-group .btn:focus-visible {
+  position: relative; /* brings the darker border in front of the neighbour's */
+}
+
+.borrower-cards {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.borrower-card {
+  overflow: hidden; /* the footer strip follows the card's rounded corners */
+}
+
+.borrower-card-main {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 14px 18px;
+}
+
+.borrower-card-avatar {
+  flex: none;
+  color: #bdc3cc;
+  font-size: 56px;
+}
+
+.borrower-card-text {
+  min-width: 0;
+}
+
+.borrower-card-id {
+  display: inline-block;
+  margin: 0 0 6px;
+  padding: 3px 10px;
+  border-radius: 3px;
+  background: #f5f6fe;
+  color: #25864a;
+  font: 700 14px var(--font-serif);
+}
+
+.borrower-card-name {
+  margin: 0 0 6px;
+  color: #252930;
+  font: 700 17px var(--font-serif);
+  overflow-wrap: anywhere; /* a very long name wraps instead of widening the card */
+}
+
+.borrower-card-meta {
+  display: flex;
+  flex-wrap: wrap;
+  row-gap: 2px;
+  margin: 0;
+  color: #6b7587;
+  font: 400 13px var(--font-serif);
+}
+
+/* A thin line between Phone, Registered by and Active Loan(s). */
+.borrower-card-meta span + span {
+  margin-left: 8px;
+  padding-left: 8px;
+  border-left: 1px solid #b9bcc4;
+}
+
+.borrower-card-meta a,
+.borrower-card-meta strong {
+  color: #2a72cf;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.borrower-card-meta a:hover {
+  text-decoration: underline;
+}
+
+.borrower-card-footer {
+  display: flex;
+  justify-content: flex-end;
+  border-top: 1px solid #eef0f4;
+}
+
+.borrower-card-more {
+  display: flex;
+  flex: 0 1 50%;
+  align-items: center;
+  justify-content: center;
+  min-height: 36px;
+  padding: 6px 12px;
+  background: #f5f6fe;
+  color: #1976d2;
+  font: 500 12px var(--font-sans);
+  letter-spacing: 0.04em;
+  text-decoration: none;
+  text-transform: uppercase;
+}
+
+.borrower-card-more:hover {
+  background: #e9ecfb;
+}
+
+.borrower-card-more:focus-visible {
+  outline: 2px solid #1976d2;
+  outline-offset: -2px;
+}
+
+/* The table you get with "Change view". */
+.list-card {
+  padding: 16px;
+}
+
+/* "12 borrowers" on the left, "Load more" on the right, under the list. */
+.list-more {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.list-count {
+  margin: 12px 0 0;
+  color: #5d6778;
+  font-size: 13px;
+}
+
+.list-more .list-count {
+  margin: 0;
+}
+
+/* Phones: one centred column, as in eFinance; MORE DETAILS fills the whole strip. */
+@media (max-width: 600px) {
+  .borrower-toolbar {
+    flex-wrap: wrap; /* the search box gets a row of its own */
+    margin-bottom: 12px;
+  }
+
+  .borrower-toolbar-search {
+    flex-basis: 100%;
+  }
+
+  .borrower-toolbar-status {
+    flex: 1 1 140px;
+  }
+
+  .borrower-toolbar .btn {
+    min-width: 48px;
+  }
+
+  .borrower-card-main {
+    flex-direction: column;
+    gap: 8px;
+    padding: 14px 12px;
+    text-align: center;
+  }
+
+  .borrower-card-text {
+    width: 100%;
+  }
+
+  .borrower-card-meta {
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .borrower-card-meta span + span {
+    margin-left: 0;
+    padding-left: 0;
+    border-left: none;
+  }
+
+  .borrower-card-more {
+    flex-basis: 100%;
+    min-height: 44px;
+  }
+}
+
+/* --- Add / Edit form (BorrowerFormPage.tsx) --- */
+
+.form-card {
+  --field-bg: #f5f6fe; /* the labels on the box lines use the card's colour */
+  background: #f5f6fe;
+}
+
+/* Three columns: photo (3/12), boxes (5/12), empty (4/12). */
+.form-grid {
+  display: grid;
+  grid-template-columns: 3fr 5fr 4fr;
+  gap: 24px;
+  padding: 32px 18px 24px;
+}
+
+/* A photo with its boxes (one guarantor): both go straight into the grid. */
+.form-block {
+  display: contents;
+}
+
+.form-photo {
+  grid-column: 1;
+  padding-left: 5px;
+}
+
+.form-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  grid-column: 2;
+  min-width: 0;
+}
+
+/* Two boxes side by side: narrow + wide (Occupation | Position) or wide + narrow. */
+.form-row {
+  display: grid;
+  grid-template-columns: 1fr 1.75fr;
+  gap: 18px;
+}
+
+.form-row.is-wide-first {
+  grid-template-columns: 1.75fr 1fr;
+}
+
+/* "Guarantor 1", "Collateral 1" */
+.form-heading {
+  margin: 8px 0 6px;
+  color: #252930;
+  font: 700 15px var(--font-serif);
+}
+
+.form-heading-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.form-subgroup {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+/* UPDATE DETAILS on the left, NEXT on the right. */
+.form-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 10px;
+}
+
+.form-actions.is-end {
+  justify-content: flex-end;
+}
+
+/* --- Profile (BorrowerProfilePage.tsx) --- */
+
+/* GO BACK | NEW LOAN | … joined into one group, centred. */
+.action-bar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  margin: 2px 0 18px;
+}
+
+.action-bar .btn-outlined {
+  margin-left: -1px; /* neighbours share one border line */
+  border-radius: 0;
+}
+
+.action-bar .btn-outlined:first-child {
+  margin-left: 0;
+  border-radius: 4px 0 0 4px;
+}
+
+.action-bar .btn-outlined:last-child {
+  border-radius: 0 4px 4px 0;
+}
+
+.action-bar .btn-outlined:hover {
+  position: relative; /* brings the darker border in front of the neighbour's */
+}
+
+.profile-grid {
+  display: grid;
+  /* minmax(0, …) lets a column be narrower than a wide table inside it;
+     the table then scrolls sideways in its own box instead of widening the page. */
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  gap: 18px;
+  align-items: start;
+}
+
+.profile-card {
+  padding: 10px 6px 6px;
+}
+
+/* DELETE (left), photo (middle), EDIT (right). */
+.profile-card-top {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: start;
+  gap: 8px;
+  padding-bottom: 12px;
+}
+
+.profile-card-top > :first-child {
+  justify-self: start;
+}
+
+.profile-card-top > :last-child {
+  justify-self: end;
+}
+
+/* "Delete Amos? … Yes, delete / Cancel" */
+.confirm-box {
+  margin: 0 0 12px;
+  padding: 12px;
+  border: 1px solid rgb(156 39 176 / 0.4);
+  border-radius: 4px;
+  background: #fbf3fc;
+  color: #4a148c;
+  font: 400 14px var(--font-serif);
+}
+
+.confirm-box p {
+  margin: 0 0 10px;
+  line-height: 1.5;
+}
+
+.confirm-box-buttons {
+  display: flex;
+  gap: 8px;
+}
+
+/* Label over value, with a thin line between pairs. */
+.detail-list {
+  margin: 0;
+}
+
+.detail-row {
+  padding: 10px 0 8px;
+  border-top: 1px solid #dee2e6;
+}
+
+.detail-row dt {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  color: #6b7587;
+  font: 600 17px var(--font-serif);
+}
+
+.detail-row dd {
+  margin: 4px 0 0;
+  color: #5d6778;
+  font: 700 17px var(--font-serif);
+  overflow-wrap: anywhere;
+}
+
+/* Loans: light-blue heading row, grey rows, a light-blue strip underneath. */
+.loans-table {
+  width: 100%;
+  margin-top: 18px;
+  border-collapse: collapse;
+  border-bottom: 6px solid #b1ddf9;
+}
+
+.loans-table th {
+  padding: 8px 6px;
+  background: #b1ddf9;
+  color: #212529;
+  font: 700 15px var(--font-serif);
+  text-align: left;
+  white-space: nowrap;
+}
+
+.loans-table td {
+  padding: 8px 6px;
+  background: #e9e9e9;
+  color: #212529;
+  font: 700 11px var(--font-serif);
+  white-space: nowrap;
+}
+
+.loans-table .is-number {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.loans-table .is-center {
+  text-align: center;
+}
+
+.loans-table .is-empty {
+  padding: 16px;
+  color: #5d6778;
+  font-size: 13px;
+  font-weight: 400;
+  text-align: center;
+}
+
+.loan-status {
+  color: #5d6778;
+  text-transform: capitalize;
+}
+
+.profile-more {
+  padding: 12px 6px;
+}
+
+.guarantor-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 24px;
+  padding: 12px 6px;
+}
+
+/* Tablets and phones: everything in one column, the photo centred above the boxes. */
+@media (max-width: 991px) {
+  .form-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+    padding: 20px 12px;
+  }
+
+  .form-photo,
+  .form-fields {
+    grid-column: 1;
+  }
+
+  .form-photo {
+    justify-self: center;
+    padding: 0;
+  }
+
+  .profile-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Phones: the action buttons become a row you can swipe sideways. */
+@media (max-width: 767px) {
+  .action-bar {
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .action-bar .btn-outlined {
+    flex: none;
+  }
+
+  .detail-row dt,
+  .detail-row dd {
+    font-size: 16px;
+  }
+
+  /* Paired boxes share the width equally, so "Nothing selected" fits. */
+  .form-row,
+  .form-row.is-wide-first {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 12px;
+  }
+}
+
+/* ==========================================================================
+   11. Reports (ReportLayout.tsx, ReportsPage.tsx = the dashboard, ReportPage.tsx = all others, LineChart.tsx)
+   Copied from eFinance's Dashboard Reports: the report list on the left
+   (open report solid blue #0d6efd), a greeting card, figure cards with a
+   green left edge and the number of loans in a light-green circle, goal cards
+   with progress bars, and weekly line charts.
+   ========================================================================== */
+
+/* Report list (2/12) and the dashboard (10/12). */
+.reports {
+  display: grid;
+  grid-template-columns: minmax(180px, 1fr) 5fr;
+  align-items: start;
+  column-gap: 24px;
+  padding-left: 7px;
+}
+
+.report-menu {
+  display: flex;
+  flex-direction: column;
+  width: 180px;
+  background: #fff;
+}
+
+.report-menu-heading {
+  margin: 0;
+  padding: 12px 12px 4px;
+  color: #25864a;
+  font: 700 12px var(--font-serif);
+}
+
+.report-menu-item {
+  display: flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 6px 12px;
+  border-bottom: 1px solid #f0f0f0;
+  color: #212529;
+  font: 700 13px var(--font-serif);
+  text-decoration: none;
+}
+
+/* The same list as a drop-down, for phones and tablets (see the end of this section). */
+.report-picker {
+  display: none;
+  margin-bottom: 14px;
+}
+
+/* Lines between the rows of a report: "Revenues" (heading) and "Total revenues" (total). */
+.data-table .is-heading td {
+  padding-top: 16px;
+  color: #25864a;
+  font-size: 13px;
+}
+
+.data-table .is-total td {
+  border-top: 1px solid #adb5bd;
+  background: #f8f9fa;
+}
+
+.report-menu-item:hover {
+  background: #f1f5fb;
+}
+
+.report-menu-item.is-active {
+  background: #0d6efd;
+  color: #fff;
+}
+
+.reports-main {
+  min-width: 0;
+}
+
+/* "Good night / Test / Last seen 2 days ago" */
+.greeting-card {
+  margin-bottom: 18px;
+  padding: 14px 12px;
+  border-left: 4px solid #15a362;
+}
+
+.greeting-hello {
+  margin: 0;
+  color: #252930;
+  font: 700 15px var(--font-serif);
+}
+
+.greeting-name {
+  margin: 10px 0 0;
+  color: #5d6778;
+  font: 700 17px var(--font-serif);
+}
+
+.greeting-seen {
+  margin: 6px 24px 0 0;
+  color: #25864a;
+  font: italic 700 15px var(--font-serif);
+  text-align: right;
+}
+
+.dashboard {
+  transition: opacity 0.2s;
+}
+
+/* Figure cards: four per row on wide screens. */
+.stat-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 18px;
+  margin-bottom: 18px;
+}
+
+.stat-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 87px;
+  padding: 12px 16px;
+  border-left: 4px solid #15a362;
+  background: #fff;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.08);
+}
+
+/* The number of loans in a light-green circle. */
+.stat-badge {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  background: #edfdf6;
+  font: 700 11px var(--font-serif);
+}
+
+.stat-body {
+  flex: 1;
+  min-width: 0;
+  text-align: center;
+}
+
+.stat-label {
+  margin: 0 0 6px;
+  color: #6b7587;
+  font: 700 10px var(--font-serif);
+  text-transform: uppercase;
+}
+
+.stat-value {
+  margin: 0;
+  font: 700 24px var(--font-serif);
+  overflow-wrap: anywhere;
+}
+
+/* TOTAL OUTSTANDING has a lavender box behind its figure. */
+.stat-value.is-boxed {
+  padding: 2px 8px;
+  background: #f5f6fe;
+}
+
+/* "0 - New Loans" / "0 - Restructured Loans" */
+.stat-line {
+  margin: 4px 0 0;
+  font: 700 14px var(--font-serif);
+}
+
+/* Text colours for figures: eFinance's yellow, red, blue and green, made a little
+   deeper so they are readable on a phone (they pass the 4.5:1 contrast check on white). */
+.tone-dark {
+  color: #252930;
+}
+
+.tone-gold {
+  color: #9a6f00;
+}
+
+.tone-red {
+  color: #c0453f;
+}
+
+.tone-blue {
+  color: #2a72cf;
+}
+
+.tone-green {
+  color: #25864a;
+}
+
+/* Goal cards: three per row, each with its own coloured left edge. */
+.goal-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+  margin-bottom: 18px;
+}
+
+.goal-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 96px;
+  padding: 12px 16px;
+  border-left: 4px solid #15a362;
+  background: #fff;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.08);
+}
+
+.goal-card.edge-blue {
+  border-left-color: #2ca8ff;
+}
+
+.goal-card.edge-red {
+  border-left-color: #e75959;
+}
+
+.goal-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  background: #edfdf6;
+  color: #15a362;
+  font-size: 22px;
+}
+
+.goal-body {
+  flex: 1;
+  min-width: 0;
+  max-width: 300px;
+}
+
+.goal-title {
+  margin: 0 0 8px;
+  color: #252930;
+  font: 700 14px var(--font-serif);
+}
+
+.goal-figures {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 12px;
+  margin: 0 0 4px;
+  color: #5d6778;
+  font: 700 11px var(--font-serif);
+}
+
+/* Progress bar: grey track, green fill. */
+.goal-bar {
+  height: 8px;
+  overflow: hidden;
+  border-radius: 4px;
+  background: #eee;
+}
+
+.goal-bar span {
+  display: block;
+  height: 100%;
+  border-radius: 4px;
+  background: #3f9f5a;
+  transition: width 0.4s;
+}
+
+/* Chart cards: coloured title, then the table/chart switch and the Weekly picker on the right. */
+.chart-card {
+  margin-bottom: 18px;
+}
+
+.chart-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 12px;
+  border-bottom: 1px solid #e7e9ed;
+}
+
+.chart-card-title {
+  margin: 0;
+  font: 700 14px var(--font-serif);
+}
+
+.chart-card-tools {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.chart-view-button {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 28px;
+  border: 1px solid #c4c4c4;
+  border-radius: 2px;
+  background: #fff;
+  color: #5d6778;
+  cursor: pointer;
+}
+
+.chart-view-button[aria-pressed='true'] {
+  border-color: #1976d2;
+  color: #1976d2;
+}
+
+.chart-period {
+  height: 28px;
+  padding: 0 26px 0 8px;
+  border: 1px solid #c4c4c4;
+  border-radius: 2px;
+  background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 5'%3E%3Cpath d='M0 0l5 5 5-5z' fill='%235d6778'/%3E%3C/svg%3E") no-repeat right 8px center / 10px 5px;
+  color: #212121;
+  font: 400 11px var(--font-serif);
+  appearance: none;
+}
+
+.chart-card-body {
+  padding: 12px 12px 16px;
+}
+
+.chart-table {
+  max-width: 520px;
+  margin: 0 auto;
+}
+
+/* --- The line chart itself (LineChart.tsx) --- */
+
+/* Legend above the chart: a short line in each line's colour, then its name. */
+.chart-legend {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px 20px;
+  margin: 0 0 8px;
+  padding: 0;
+  color: #5d6778;
+  font: 400 12px var(--font-sans);
+  list-style: none;
+}
+
+.chart-legend li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.chart-key {
+  flex: none;
+}
+
+.line-chart-plot {
+  position: relative;
+  border-radius: 2px;
+  touch-action: pan-y; /* a sideways finger reads the chart; up and down still scrolls the page */
+}
+
+.line-chart-plot svg {
+  display: block;
+  overflow: visible;
+}
+
+/* Faint, solid gridlines: the lines are the loud part. */
+.chart-grid {
+  stroke: #eef0f3;
+  stroke-width: 1;
+}
+
+.chart-axis-text {
+  fill: #6b7380;
+  font: 400 11px var(--font-sans);
+  font-variant-numeric: tabular-nums;
+}
+
+.chart-crosshair {
+  stroke: #9aa3b2;
+  stroke-width: 1;
+}
+
+/* The value box beside the vertical line. */
+.chart-tooltip {
+  position: absolute;
+  z-index: 2;
+  min-width: 150px;
+  padding: 8px 10px;
+  border-radius: 4px;
+  background: #fff;
+  box-shadow: 0 2px 10px rgb(0 0 0 / 0.15);
+  color: #5d6778;
+  font: 400 12px var(--font-sans);
+  pointer-events: none;
+}
+
+.chart-tooltip-day {
+  margin-bottom: 4px;
+  color: #252930;
+  font-weight: 700;
+}
+
+.chart-tooltip-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.chart-tooltip-row strong {
+  color: #252930;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Small laptops: two figure cards per row. */
+@media (max-width: 1299px) {
+  .stat-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* Goal cards one under the other. */
+@media (max-width: 1199px) {
+  .goal-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .goal-body {
+    max-width: none;
+  }
+}
+
+/* Tablets and phones: the report list becomes a drop-down above the report. */
+@media (max-width: 991px) {
+  .reports {
+    grid-template-columns: minmax(0, 1fr);
+    padding-left: 0;
+  }
+
+  .report-menu {
+    display: none;
+  }
+
+  .report-picker {
+    display: block;
+  }
+}
+
+/* Phones: one figure card per row. */
+@media (max-width: 600px) {
+  .stat-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .stat-value {
+    font-size: 22px;
+  }
+
+  .greeting-seen {
+    margin-right: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-search-caret,
+  .field label,
+  .goal-bar span {
+    transition: none;
+  }
+}
+
+
+/* ==========================================================================
+   12. Loans: the loan lists, the loan application, loan details, pop-ups
+   Same eFinance look as the other screens. Status colours are darker
+   versions of the dashboard's tones so small text stays readable
+   (at least 4.5:1 contrast on its light background).
+   ========================================================================== */
+
+/* --- Loan lists (LoansPage.tsx) --- */
+
+/* All Loans | Awaiting Loans | … : links that look like the profile tabs. */
+.loan-views {
+  margin-bottom: 12px;
+}
+
+.loan-views .tab {
+  min-height: 40px;
+  font-size: 13px;
+  text-decoration: none;
+}
+
+/* Search, Loan Product, Loan Officer, Sort, No. of rows, refresh: one row that wraps. */
+.list-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px 12px;
+  margin-bottom: 14px;
+  padding-top: 6px; /* room for the labels sitting on the box lines */
+}
+
+.list-filters .field {
+  flex: 1 1 160px;
+  min-width: 0;
+}
+
+.list-filters .list-search {
+  flex: 2 1 240px;
+}
+
+.list-filters .field.is-narrow {
+  flex: 0 1 110px;
+}
+
+/* A square button holding only an icon (refresh). */
+.btn-icon {
+  min-width: 40px;
+  min-height: 34px;
+}
+
+.data-table .is-center {
+  text-align: center;
+}
+
+/* Long text (a reject reason) may wrap instead of stretching the table. */
+.data-table .is-wrap {
+  min-width: 160px;
+  white-space: normal;
+}
+
+/* The Total row under a list, in eFinance green. */
+.data-table tfoot td {
+  border-top: 2px solid #dee2e6;
+  border-bottom: none;
+  color: #25864a;
+  font-size: 13px;
+}
+
+/* Small buttons inside a table row: APPROVE, REJECT, DISBURSE … */
+.row-actions {
+  display: inline-flex;
+  gap: 6px;
+}
+
+.btn-row {
+  min-height: 32px;
+  padding: 4px 10px;
+  border: 1px solid rgb(25 118 210 / 0.5);
+  background: #fff;
+  color: #1976d2;
+  font-size: 11px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.btn-row:hover:not(:disabled) {
+  border-color: #1976d2;
+  background: #f5f9fd;
+}
+
+/* Reject and Delete: eFinance's purple, like DELETE on the profile. */
+.btn-row.is-danger {
+  border-color: rgb(156 39 176 / 0.5);
+  color: #9c27b0;
+}
+
+.btn-row.is-danger:hover:not(:disabled) {
+  border-color: #9c27b0;
+  background: #fbf5fc;
+}
+
+/* Status chips: Awaiting approval, Active, Rejected … */
+.loan-chip {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 12px;
+  font: 700 12px var(--font-sans);
+  white-space: nowrap;
+}
+
+.loan-chip.is-pending {
+  background: #fff4d6;
+  color: #855f00;
+}
+
+.loan-chip.is-approved {
+  background: #e3effc;
+  color: #1f5fae;
+}
+
+.loan-chip.is-active {
+  background: #e4f4ea;
+  color: #1d6b3b;
+}
+
+.loan-chip.is-reject_requested,
+.loan-chip.is-rejected {
+  background: #fdecea;
+  color: #b23b35;
+}
+
+.loan-chip.is-closed,
+.loan-chip.is-restructured {
+  background: #eef0f3;
+  color: #5d6778;
+}
+
+/* Loan numbers in the profile's grey loans table (dark enough on #e9e9e9). */
+.loans-table a {
+  color: #1259a6;
+}
+
+.loans-table a.loan-status {
+  color: #5d6778;
+  text-decoration: none;
+}
+
+.loans-table a:hover {
+  text-decoration: underline;
+}
+
+/* --- Loan application (LoanApplicationForm.tsx) --- */
+
+.loan-form {
+  padding: 32px 18px 24px;
+}
+
+/* The boxes on the left, the review on the right. */
+.loan-form-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  gap: 28px;
+  align-items: start;
+}
+
+.loan-form-fields {
+  grid-column: 1;
+}
+
+/* Two boxes side by side, the same width (the two dates). */
+.form-row.is-even {
+  grid-template-columns: 1fr 1fr;
+}
+
+.loan-review {
+  padding: 14px 16px 10px;
+  border: 1px solid #dfe3f3;
+  border-radius: 4px;
+  background: #fff;
+}
+
+.review-borrower {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 12px;
+  margin: 0;
+  color: #6b7587;
+  font: 600 13px var(--font-serif);
+}
+
+.review-name {
+  margin: 6px 0 4px;
+  color: #252930;
+  font: 700 17px var(--font-serif);
+}
+
+.review-list {
+  margin: 0;
+}
+
+.review-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 7px 0;
+  border-top: 1px solid #eef0f3;
+  font: 400 14px var(--font-serif);
+}
+
+.review-row dt {
+  color: #6b7587;
+}
+
+.review-row dd {
+  margin: 0;
+  color: #252930;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.review-row.is-total dd {
+  color: #25864a;
+  font-size: 16px;
+}
+
+.review-error {
+  margin: 0;
+  color: #c0453f;
+  font-size: 14px;
+}
+
+.loan-schedule {
+  margin-top: 24px;
+}
+
+/* --- Loan details (LoanDetailsPage.tsx) --- */
+
+.loan-details {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.loan-head {
+  padding: 16px 18px 18px;
+}
+
+.loan-head-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+}
+
+.loan-head-title h1 {
+  margin: 0;
+  color: #252930;
+  font: 700 20px var(--font-sans);
+}
+
+.loan-head-borrower {
+  margin: 4px 0 14px;
+  font: 700 16px var(--font-serif);
+}
+
+.loan-head-borrower a {
+  color: #1976d2;
+  text-decoration: none;
+}
+
+.loan-head-borrower a:hover {
+  text-decoration: underline;
+}
+
+/* Original / Paid / OutStanding on the left, the big figures on the right. */
+.loan-summary {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  gap: 24px;
+  align-items: start;
+}
+
+.balance-table th[scope='row'] {
+  color: #6b7587;
+  font-size: 14px;
+}
+
+.balance-table tr.is-total th,
+.balance-table tr.is-total td {
+  border-top: 2px solid #dee2e6;
+  color: #252930;
+  font-size: 14px;
+}
+
+.loan-figures {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+}
+
+.loan-figures div {
+  padding: 12px 14px;
+  border-radius: 4px;
+  background: #f5f6fe;
+}
+
+.loan-figures dt {
+  color: #6b7587;
+  font: 600 13px var(--font-serif);
+}
+
+.loan-figures dd {
+  margin: 4px 0 0;
+  color: #252930;
+  font: 700 20px var(--font-sans);
+  font-variant-numeric: tabular-nums;
+}
+
+.loan-tabs-card {
+  padding-bottom: 12px;
+}
+
+.loan-tabs-card .table-wrap {
+  padding: 8px 12px 0;
+}
+
+/* Account Details: label-over-value pairs in three columns. */
+.detail-columns {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  column-gap: 24px;
+  padding: 6px 18px 0;
+}
+
+.tab-empty {
+  margin: 0;
+  padding: 20px 18px 8px;
+}
+
+/* Each instalment's state in the schedule. */
+.schedule-state {
+  font-weight: 700;
+}
+
+.schedule-state.is-planned {
+  color: #6b7587;
+}
+
+.schedule-state.is-due {
+  color: #2a72cf;
+}
+
+.schedule-state.is-partly {
+  color: #9a6f00;
+}
+
+.schedule-state.is-overdue {
+  color: #c0453f;
+}
+
+.schedule-state.is-paid {
+  color: #25864a;
+}
+
+/* A cancelled repayment stays in the list, greyed and struck through (not its reason). */
+.data-table tr.is-cancelled td {
+  color: #6b7587;
+  text-decoration: line-through;
+}
+
+.data-table tr.is-cancelled td.is-kept {
+  text-decoration: none;
+}
+
+/* --- Pop-up dialogs (Dialog.tsx) --- */
+
+.dialog {
+  --field-bg: #fff;
+  width: min(440px, calc(100vw - 32px));
+  max-height: calc(100dvh - 32px);
+  padding: 20px;
+  border: none;
+  border-radius: 4px;
+  color: #212529;
+  box-shadow:
+    0 11px 15px -7px rgb(0 0 0 / 0.2),
+    0 24px 38px 3px rgb(0 0 0 / 0.14);
+  /* Opened from a button in a table row, it would take over the table's centred one-line text. */
+  text-align: left;
+  white-space: normal;
+}
+
+.dialog::backdrop {
+  background: rgb(0 0 0 / 0.45);
+}
+
+.dialog-title {
+  margin: 0 0 14px;
+  color: #252930;
+  font: 700 18px var(--font-sans);
+}
+
+.dialog-body {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.dialog-text {
+  margin: 0;
+  color: #3c4452;
+  font: 400 15px/1.5 var(--font-serif);
+}
+
+.dialog-warning {
+  margin: -6px 0 0;
+  color: #c0453f;
+  font-size: 13px;
+}
+
+.dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 22px;
+}
+
+/* --- Tablets and phones --- */
+
+@media (max-width: 991px) {
+  .detail-columns {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 767px) {
+  .loan-form-grid,
+  .loan-summary {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .loan-form-fields,
+  .loan-review {
+    grid-column: 1;
+  }
+}
+
+@media (max-width: 600px) {
+  .detail-columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .loan-form {
+    padding: 24px 12px;
+  }
+}
+
+/* ==========================================================================
+   13. Connection page (ConnectionPage.tsx)
+   Fills the screen when the app opens without internet: icon, title, one line
+   of text and "Try again", centred on the app's lavender background.
+   ========================================================================== */
+
+.connection-page {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 100svh;
+  padding: 24px;
+  background: #f5f6fe;
+  color: #5d6778;
+  font: 400 15px/1.5 var(--font-serif);
+  text-align: center;
+}
+
+.connection-icon {
+  color: #128a53;
+  font-size: 48px;
+}
+
+.connection-page h1 {
+  margin: 8px 0 0;
+  color: #252930;
+  font: 700 20px var(--font-serif);
+}
+
+.connection-page p {
+  max-width: 320px;
+  margin: 0 0 8px;
+}
+
+.connection-page .btn {
+  min-width: 120px;
+  min-height: 44px;
+}
+
+/* ==========================================================================
+   14. Groups (GroupsPage, GroupFormPage, GroupProfilePage, GroupMembers,
+       GroupMemberDialog, AssignGroupDialog, SuggestField)
+   The list uses the Borrowers cards (section 10) and the profile uses the
+   borrower profile's layout; only what is new is here.
+   ========================================================================== */
+
+/* Group Details on the left, the members on the right, as in eFinance (5/12 and 7/12). */
+.group-form-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: 32px;
+  align-items: start;
+  padding: 24px 18px;
+}
+
+.group-details {
+  grid-column: 1;
+}
+
+/* "Members" on the left, ADD MEMBERS on the right. */
+.group-members-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.member-list {
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* One member: grey person, name with the phone under it, buttons, the loan amount on the right. */
+.member {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 6px;
+  border-bottom: 1px solid #dee2e6;
+}
+
+.member-avatar {
+  flex: none;
+  color: #bdc3cc;
+  font-size: 34px;
+}
+
+.member-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  color: #6b7587;
+  font: 400 13px var(--font-serif);
+}
+
+.member-text a {
+  color: #252930;
+  font: 700 15px var(--font-serif);
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+.member-text a:hover {
+  text-decoration: underline;
+}
+
+.member-actions {
+  display: flex;
+  flex: none;
+  gap: 6px;
+}
+
+.member-amount {
+  flex: none;
+  color: #5d6778;
+  font: 700 13px var(--font-serif);
+  font-variant-numeric: tabular-nums;
+}
+
+/* "Total (3)            1,000,000.00", in eFinance green like the lists' Total row. */
+.member-total {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0;
+  padding: 12px 6px;
+  color: #25864a;
+  font: 700 16px var(--font-serif);
+  font-variant-numeric: tabular-nums;
+}
+
+/* The existing borrower picked in "Loan Details". */
+.member-chosen {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: 4px;
+  background: #f5f6fe;
+}
+
+.member-chosen p {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  margin: 0;
+  color: #5d6778;
+  font: 400 13px var(--font-serif);
+  overflow-wrap: anywhere;
+}
+
+.member-chosen strong {
+  color: #252930;
+  font-size: 15px;
+}
+
+/* Suggestions under a box (SuggestField.tsx): the top bar's list, but shorter. On phones the top
+   bar's list is fixed to the top of the screen; this one always stays right under its box. */
+.suggest-list {
+  position: absolute;
+  top: calc(100% + 2px);
+  right: 0;
+  left: 0;
+  max-height: 200px;
+}
+
+.suggest-list .search-result {
+  min-height: 36px;
+}
+
+.suggest-list .search-result-id {
+  margin-left: -4px;
+}
+
+/* Room inside a small pop-up for the list of suggestions. */
+.dialog-body.is-roomy {
+  min-height: 290px;
+}
+
+/* A link on the left of the pop-up's buttons: Remove from group. */
+.dialog-aside {
+  margin-right: auto;
+}
+
+.detail-row dd a {
+  color: #1976d2;
+}
+
+@media (max-width: 767px) {
+  .group-form-grid {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 16px 12px;
+  }
+
+  /* The buttons get a line of their own under the name. */
+  .member {
+    flex-wrap: wrap;
+  }
+
+  .member-actions {
+    order: 1;
+    flex-basis: 100%;
+    justify-content: flex-end;
+  }
+}
+
+@media (max-width: 767px) and (pointer: coarse) {
+  .member-actions .btn-row,
+  .suggest-list .search-result {
+    min-height: 44px; /* big enough for a finger */
+  }
+}
+
+
+/* --- Passwords, staff and roles --- */
+
+/* A box with a round button at its end: the eye that shows a password. */
+.has-button input {
+  padding-right: 48px;
+}
+
+.field-button {
+  position: absolute;
+  top: 7px; /* where the box itself begins (see .field) */
+  right: 0;
+  bottom: 0;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  border: none;
+  background: none;
+  color: #5d6778;
+  cursor: pointer;
+}
+
+.field-button:focus-visible {
+  outline: 2px solid #1976d2;
+  outline-offset: -4px;
+}
+
+/* A heading with check boxes under it. */
+.check-list {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 8px 14px;
+  border: 1px solid rgb(0 0 0 / 0.23);
+  border-radius: 4px;
+}
+
+.check-list legend {
+  padding: 0 4px;
+  color: #5d6778;
+  font-size: 12px;
+}
+
+.check-list label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 36px;
+  color: #252930;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.check-list input {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  accent-color: #1976d2;
+}
+
+.password-form {
+  max-width: 420px;
+}
+
+/* "Choose your own password": one card in the middle of an otherwise empty screen. */
+.password-page {
+  display: grid;
+  place-items: center;
+  min-height: 100dvh;
+  padding: 16px;
+  background: #e6f8fb;
+}
+
+.password-card {
+  width: 100%;
+  max-width: 460px;
+  padding: 24px;
+}
+
+.password-card .btn-link {
+  min-height: 44px;
+}
+
+/* My Profile: two cards side by side, under each other on phones. */
+.two-cards {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: start;
+  gap: 16px;
+}
+
+.two-cards .card {
+  padding: 24px;
+}
+
+@media (max-width: 767px) {
+  .two-cards {
+    grid-template-columns: 1fr;
+  }
+
+  .two-cards .card {
+    padding: 16px;
+  }
+}
+
+/* ==========================================================================
+   15. Money (receiving, banking, cash book, journal) and printing (PrintSheet)
+   ========================================================================== */
+
+/* After receiving: what the payment paid off (penalty, fees, interest, principal). */
+.money-split {
+  margin: 0;
+}
+
+.money-split div {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 8px 0;
+  border-bottom: 1px solid #eceff3;
+}
+
+.money-split dt {
+  color: #6b7587;
+  font: 600 14px var(--font-serif);
+}
+
+.money-split dd {
+  margin: 0;
+  color: #252930;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Add Repayment: one running loan with its Receive button. */
+.pick-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: 4px;
+  background: #f5f6fe;
+  color: #252930;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.pick-row.is-cancelled {
+  opacity: 0.75;
+}
+
+/* Small text under a box: "Balance TZS 1,500.00". */
+.field-hint {
+  margin: 4px 2px 0;
+  color: #6b7587;
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.field-hint.tone-red {
+  color: #c0392b;
+}
+
+/* Banking: what there is on each account, as a row of cards above the list. */
+.money-balances {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 12px;
+  margin: 0 0 12px;
+  padding: 0;
+  list-style: none;
+}
+
+.money-balances .card {
+  display: block;
+  padding: 12px 14px;
+  color: #6b7587;
+  font: 600 13px/1.6 var(--font-serif);
+  text-decoration: none;
+}
+
+.money-balances .card:hover {
+  background: #f5f6fe;
+}
+
+.money-balances strong {
+  display: block;
+  color: #252930;
+  font: 700 16px var(--font-sans);
+  font-variant-numeric: tabular-nums;
+}
+
+.money-balances strong.tone-red {
+  color: #c0392b;
+}
+
+/* Cash book: the Opening Balance line. */
+.data-table tr.is-strong td {
+  font-weight: 700;
+}
+
+/* Journal: the lines of one entry belong together, so only entries are separated by a line,
+   and the account on the credit side is indented (as accountants write it). */
+.data-table .journal-entry td {
+  vertical-align: top;
+  border-bottom: none;
+}
+
+.data-table .journal-entry {
+  border-bottom: 1px solid #dee2e6;
+}
+
+.data-table .journal-entry .is-credit {
+  padding-left: 28px;
+}
+
+/* One line in the Add Journal Entry pop-up. */
+.journal-line {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+  margin: 0;
+  padding: 10px 12px 12px;
+  border: 1px solid #dee2e6;
+  border-radius: 4px;
+}
+
+.journal-line legend {
+  padding: 0 6px;
+  color: #6b7587;
+  font-size: 12px;
+}
+
+/* Two boxes next to each other also fit inside a pop-up. */
+.dialog .form-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+/* --- On paper --- */
+
+@page sideways {
+  size: landscape;
+}
+
+/* The sheet only exists for the printer. */
+.print-sheet {
+  display: none;
+}
+
+@media print {
+  /* Everything of the app disappears; only the sheet next to it is printed. */
+  body:has(.print-sheet) #root {
+    display: none;
+  }
+
+  .print-sheet {
+    display: block;
+    color: #000;
+    font: 400 12px/1.5 var(--font-sans);
+  }
+
+  /* Reports with many columns use the paper sideways. */
+  .print-sheet.is-wide {
+    page: sideways;
+    font-size: 11px;
+  }
+
+  .print-sheet h1 {
+    margin: 14px 0 10px;
+    font: 700 16px var(--font-sans);
+  }
+
+  .print-sheet h2 {
+    margin: 14px 0 6px;
+    font: 700 13px var(--font-sans);
+  }
+
+  .print-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    padding-bottom: 8px;
+    border-bottom: 2px solid #000;
+  }
+
+  .print-head strong {
+    font-size: 18px;
+  }
+
+  .print-warning {
+    font-weight: 700;
+  }
+
+  .print-columns {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+  }
+
+  .print-facts {
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  .print-facts th,
+  .print-facts td {
+    padding: 3px 6px 3px 0;
+    border-bottom: 1px solid #ccc;
+    text-align: left;
+  }
+
+  .print-facts th {
+    width: 40%;
+    font-weight: 400;
+  }
+
+  .print-table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  .print-table th,
+  .print-table td {
+    padding: 4px 6px;
+    border: 1px solid #999;
+    text-align: left;
+  }
+
+  .print-table .is-number {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .print-table .is-heading td,
+  .print-table .is-total td,
+  .print-table tfoot td {
+    font-weight: 700;
+  }
+
+  /* Never half a row at the bottom of a page, and the headings again on every page. */
+  .print-table tr {
+    break-inside: avoid;
+  }
+
+  .print-foot {
+    margin-top: 18px;
+    padding-top: 6px;
+    border-top: 1px solid #999;
+    font-size: 11px;
+  }
+}

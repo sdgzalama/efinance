@@ -1,0 +1,22 @@
+# Packages and build output
+node_modules/
+dist/
+release/
+
+# Pictures and documents uploaded in the app (people's private data: back them up, never commit them)
+server/uploads/
+
+# Settings files with passwords. Only the .env.example templates are committed.
+.env
+.env.*
+!.env.example
+
+# Logs
+*.log
+
+# Editor and OS files
+.vscode/*
+!.vscode/extensions.json
+.idea/
+.DS_Store
+Thumbs.db
